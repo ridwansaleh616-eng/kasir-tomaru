@@ -1,4 +1,4 @@
-name: Build KASIR TOMARU V0.4 RELEASE
+name: Build KASIR TOMARU V0.5 RELEASE
 on:
   workflow_dispatch:
 permissions:
@@ -19,7 +19,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Extract source
-        run: unzip -q KASIR_TOMARU_V04_SOURCE.zip -d source
+        run: unzip -q KASIR_TOMARU_V05_SOURCE.zip -d source
       - name: Build signed release APK
         working-directory: source
         env:

@@ -1,10 +1,10 @@
-name: Build KASIR TOMARU APK
+name: Build KASIR TOMARU V0.2
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'KASIR_TOMARU_SOURCE.zip'
+      - 'KASIR_TOMARU_V02_SOURCE.zip'
       - '.github/workflows/build.yml'
 
 permissions:
@@ -33,17 +33,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract source
-        run: unzip -q KASIR_TOMARU_SOURCE.zip -d source
-
-      - name: Fix Kotlin dependencies
-        working-directory: source
-        run: |
-          cat >> app/build.gradle <<'EOF'
-
-          dependencies {
-              implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
-          }
-          EOF
+        run: unzip -q KASIR_TOMARU_V02_SOURCE.zip -d source
 
       - name: Build debug APK
         working-directory: source
@@ -52,6 +42,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: KASIR_TOMARU_APK_UJI
+          name: KASIR_TOMARU_V02_APK
           path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

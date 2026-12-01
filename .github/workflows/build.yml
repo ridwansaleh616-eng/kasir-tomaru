@@ -1,5 +1,4 @@
-
-name: Build KASIR TOMARU V0.5 RELEASE
+name: Build KASIR TOMARU V0.6 RELEASE
 
 on:
   workflow_dispatch:
@@ -9,7 +8,7 @@ permissions:
 
 jobs:
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
@@ -19,17 +18,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v4.0.3
-
       - name: Install Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Extract source
-        run: unzip -q KASIR_TOMARU_V05_SOURCE.zip -d source
+        run: unzip -q KASIR_TOMARU_V06_SOURCE.zip -d source
 
       - name: Build signed release APK
         working-directory: source
@@ -45,19 +43,11 @@ jobs:
           trap 'rm -f "$TOMARU_KEYSTORE_PATH"' EXIT
           printf '%s' "$TOMARU_KEYSTORE_B64" | base64 --decode > "$TOMARU_KEYSTORE_PATH"
           gradle --no-daemon :app:assembleRelease
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
 
-      - name: Verify signed APK
-        run: |
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose source/app/build/outputs/apk/release/app-release.apk
-
-      - name: Prepare APK
-        run: |
-          mkdir -p release
-          cp source/app/build/outputs/apk/release/app-release.apk release/KASIR_TOMARU_V05_RELEASE.apk
-
-      - name: Upload APK
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KASIR_TOMARU_V05_RELEASE
-          path: release/KASIR_TOMARU_V05_RELEASE.apk
+          name: KASIR_TOMARU_V06_RELEASE
+          path: source/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
